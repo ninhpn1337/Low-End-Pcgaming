@@ -20,22 +20,18 @@
 
 ## 2. Hướng dẫn thiết lập từng bước
 
-### Bước 1: Tạo phân vùng L2 Cache (Bỏ qua nếu chỉ dùng RAM làm L1)
-1. Mở **PrimoCache**, bấm vào biểu tượng **Manage Level-2 Storage** (hình ổ cứng có dấu cộng nhỏ trên thanh công cụ).
-2. Chọn một phân vùng trống (hoặc ổ SSD phụ) chưa có dữ liệu.
-3. Bấm **Format** để chuyển phân vùng đó sang định dạng chuyên dụng của PrimoCache.
 
-### Bước 2: Tạo Cache Task mới
+
+### Bước 1: Tạo Cache Task mới
 1. Bấm vào nút **Create a new cache task** (biểu tượng dấu `+` màu xanh ở góc trên bên trái).
 2. Tích chọn ổ đĩa hoặc phân vùng bạn muốn tăng tốc (ví dụ: ổ `D:` chứa game, hoặc ổ `C:` chứa Windows).
 3. Bấm **Next**.
 
-### Bước 3: Cấu hình thông số Cache
+### Bước2: Cấu hình thông số Cache
 Tại màn hình cấu hình chính, bạn thiết lập các mục sau:
 
 * **Cache Strategy:** Chọn `Read-data & Write-data` (hoặc `Read-data Only` nếu ưu tiên an toàn tuyệt đối).
 * **OS Managed Memory (L1 Cache):** Kéo thanh trượt hoặc nhập dung lượng RAM muốn trích ra (ví dụ: có 32GB RAM thì trích 4GB - 8GB; có 64GB-128GB RAM thì trích 16GB - 32GB).
-* **Level-2 Cache:** Chọn phân vùng L2 đã tạo ở Bước 1 (nếu có). Bấm vào nút cài đặt cạnh L2 để chỉnh tỷ lệ đọc/ghi (khuyên để `100% Read` để bền SSD L2).
 * **Block Size:**
   * Để mặc định `4 KB` cho ổ hệ điều hành (`C:`).
   * Có thể chọn `16 KB` hoặc `32 KB` cho ổ chứa game/phim dung lượng lớn để tiết kiệm RAM quản lý (Memory Overhead).
