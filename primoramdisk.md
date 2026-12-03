@@ -1,69 +1,70 @@
-```markdown
-# Hướng dẫn cấu hình Ramdisk với Primo Ramdisk (Tối ưu Windows TEMP & Browser Cache)
+# 🚀 Hướng Dẫn Sử Dụng PrimoCache Chi Tiết (Từ A-Z)
 
-Guide này giúp cấu hình Ramdisk để tăng tốc độ đọc/ghi, bảo vệ ổ cứng SSD và giải phóng dung lượng rác bằng cách chuyển `TEMP` và bộ nhớ `Cache` trình duyệt sang ổ ảo chạy hoàn toàn trên RAM.
-
----
-
-## Bước 1: Tạo ổ Ramdisk trong Primo Ramdisk
-
-1. Mở **Primo Ramdisk**, bấm biểu tượng **Create a new disk** (dấu cộng màu xanh ở góc trên bên trái) → chọn **Create a new disk with custom settings** → bấm **Next**.
-
-### 1. Basic Settings
-* **Disk Size:** Nhập `4096` (4 GB) hoặc `2048` (2 GB). *(Với máy dung lượng RAM lớn, bạn hoàn toàn có thể đặt 8 GB).*
-* **Disk Type:** Chọn **SCSI Disk** (tương thích tốt nhất với Windows Temp và các trình cài đặt phần mềm).
-* **Drive Letter:** Chọn ký tự ở cuối bảng chữ cái như `R:` hoặc `Z:` để không bị trùng khi cắm USB/ổ cứng ngoài.
-* **Startup:** Chọn **One-time disk** (nếu chỉ muốn dùng tạm) hoặc giữ mặc định **Auto-create at Windows startup** để mỗi lần bật máy ổ `R:` tự có sẵn → bấm **Next**.
-
-### 2. Memory Settings
-* **Dynamic Memory Management (DMM):** Tích chọn **Bật** để Primo chỉ chiếm đúng lượng RAM thực tế đang chứa rác, không khóa cứng dung lượng ngay từ lúc mới bật máy.
-* **Compact Mode:** Tích thêm (nếu có) để tối ưu thu hồi RAM → bấm **Next**.
-
-### 3. File System Settings
-* **File System:** Chọn **NTFS**.
-* **Custom Folders:** Tích chọn **Create custom folders automatically** → bấm nút **Add** và thêm sẵn 2 thư mục: `TEMP` và `BrowserCache` (vì ổ sẽ tự xóa sạch mỗi lần tắt máy nên cần Primo tự tạo lại 2 thư mục này lúc khởi động) → bấm **Next**.
-
-### 4. Image File Settings
-* **Image File:** **Bỏ tích** ô **Enable associated image file** (Tắt) để không lưu ảnh ra ổ cứng — toàn bộ rác sẽ tự bay sạch mỗi lần tắt máy.
-
-👉 Bấm **Next** → **Finish**.
-
-> **Kiểm tra:** Mở **This PC**, thấy xuất hiện ổ đĩa mới `R:` dung lượng đã cấu hình và bên trong có sẵn 2 thư mục `TEMP` và `BrowserCache`.
+**PrimoCache** là phần mềm tạo bộ nhớ đệm (caching) cấp độ block cho Windows. Nó cho phép bạn sử dụng **RAM vật lý (L1 Cache)** và **ổ cứng SSD tốc độ cao (L2 Cache)** để tăng tốc độ đọc/ghi cho các ổ cứng chậm hơn (HDD hoặc SSD SATA), đồng thời giảm lượng dữ liệu ghi trực tiếp giúp tăng tuổi thọ SSD.
 
 ---
 
-## Bước 2: Chuyển Windows TEMP / TMP sang ổ Ramdisk
+## 1. Các khái niệm cốt lõi cần nắm
 
-Bạn có thể dùng công cụ tích hợp sẵn của Primo Ramdisk (nhanh hơn chỉnh thủ công trong Windows):
-
-1. Trên thanh công cụ của Primo Ramdisk, bấm vào biểu tượng **Utilities** (hình cờ lê / bảng vẽ) → chọn **Change Windows TEMP/TMP Environment Variables**.
-2. Ở ô **New Value**, nhập `R:\TEMP` (khớp với ký tự ổ bạn vừa tạo).
-3. Tích chọn áp dụng cho cả **User Variables** và **System Variables** → bấm **Change** → **Yes** → **OK**.
-
-> **Kiểm tra:** Nhấn `Win + R`, gõ `%temp%` và nhấn `Enter`. Nếu cửa sổ Explorer mở thẳng vào `R:\TEMP` là đã chuyển thành công.
-
----
-
-## Bước 3: Chuyển Cache trình duyệt sang ổ Ramdisk
-
-### 1. Google Chrome / Microsoft Edge / Brave (Nhân Chromium)
-1. Chuột phải vào biểu tượng Shortcut của trình duyệt ngoài Desktop (hoặc thanh Taskbar) → chọn **Properties**.
-2. Ở ô **Target**, kéo con trỏ ra cuối dòng, gõ thêm **1 dấu cách** rồi dán đoạn sau vào:
-   ```plaintext
-   --disk-cache-dir="R:\BrowserCache"
-   ```
-   *(Ví dụ hoàn chỉnh: `"C:\Program Files\Google\Chrome\Application\chrome.exe" --disk-cache-dir="R:\BrowserCache"`)*
-3. Bấm **Apply** → **OK**, sau đó tắt hẳn trình duyệt và mở lại bằng chính Shortcut đó.
-
-> **Kiểm tra:** Lướt vài trang web rồi mở thư mục `R:\BrowserCache`, thấy phát sinh các thư mục con `Cache\Cache_Data` là thành công.
-
-### 2. Firefox
-1. Gõ `about:config` lên thanh địa chỉ → bấm **Accept the Risk and Continue**.
-2. Gõ `browser.cache.disk.parent_directory` vào ô tìm kiếm.
-3. Chọn kiểu **String**, bấm dấu **+** và nhập giá trị `R:\BrowserCache` → khởi động lại Firefox.
+| Thuật ngữ | Ý nghĩa | Ghi chú thực tế |
+| :--- | :--- | :--- |
+| **L1 Cache** | Bộ nhớ đệm dùng **RAM** | Tốc độ cực nhanh (hàng chục GB/s), mất dữ liệu khi tắt máy (trừ khi bật Prefetch). |
+| **L2 Cache** | Bộ nhớ đệm dùng **SSD** | Tốc độ nhanh, dung lượng lớn, **giữ nguyên dữ liệu cache sau khi tắt máy**. |
+| **Block Size** | Kích thước khối dữ liệu đệm | Nên chọn bằng hoặc nhỏ hơn Cluster Size của ổ đĩa (thường là `4 KB` hoặc `16 KB`). |
+| **Cache Strategy** | Chiến lược bộ đệm | Chọn `Read & Write` (cả đọc và ghi), `Read-Only` (chỉ đọc), hoặc `Write-Only`. |
+| **Defer-Write** | Trì hoãn ghi dữ liệu | Ghi vào RAM trước rồi xả xuống ổ cứng sau. Tăng tốc ghi cực mạnh nhưng **có rủi ro mất dữ liệu nếu mất điện đột ngột**. |
+| **Prefetch** | Nạp trước dữ liệu | Tự động nạp lại dữ liệu L1 Cache vào RAM ngay khi khởi động Windows. |
+| **Cache Hit Rate** | Tỷ lệ trúng đệm (%) | Tỷ lệ càng cao (lý tưởng > 50-80%) nghĩa là cache hoạt động càng hiệu quả. |
 
 ---
 
-> 💡 **Lưu ý nhỏ:** 
-> Vì bạn đã tắt tính năng Image File, nên nếu cài đặt phần mềm nặng hoặc giải nén file lớn hơn dung lượng ổ `R:` vào thư mục `%temp%`, ổ `R:` có thể báo đầy. Bạn có thể chủ động tăng dung lượng trần của ổ `R:` lên mức thoải mái mà không lo tốn RAM nhờ đã bật tính năng **DMM (Dynamic Memory Management)**.
-```
+## 2. Hướng dẫn thiết lập từng bước
+
+### Bước 1: Tạo phân vùng L2 Cache (Bỏ qua nếu chỉ dùng RAM làm L1)
+1. Mở **PrimoCache**, bấm vào biểu tượng **Manage Level-2 Storage** (hình ổ cứng có dấu cộng nhỏ trên thanh công cụ).
+2. Chọn một phân vùng trống (hoặc ổ SSD phụ) chưa có dữ liệu.
+3. Bấm **Format** để chuyển phân vùng đó sang định dạng chuyên dụng của PrimoCache.
+
+### Bước 2: Tạo Cache Task mới
+1. Bấm vào nút **Create a new cache task** (biểu tượng dấu `+` màu xanh ở góc trên bên trái).
+2. Tích chọn ổ đĩa hoặc phân vùng bạn muốn tăng tốc (ví dụ: ổ `D:` chứa game, hoặc ổ `C:` chứa Windows).
+3. Bấm **Next**.
+
+### Bước 3: Cấu hình thông số Cache
+Tại màn hình cấu hình chính, bạn thiết lập các mục sau:
+
+* **Cache Strategy:** Chọn `Read-data & Write-data` (hoặc `Read-data Only` nếu ưu tiên an toàn tuyệt đối).
+* **OS Managed Memory (L1 Cache):** Kéo thanh trượt hoặc nhập dung lượng RAM muốn trích ra (ví dụ: có 32GB RAM thì trích 4GB - 8GB; có 64GB-128GB RAM thì trích 16GB - 32GB).
+* **Level-2 Cache:** Chọn phân vùng L2 đã tạo ở Bước 1 (nếu có). Bấm vào nút cài đặt cạnh L2 để chỉnh tỷ lệ đọc/ghi (khuyên để `100% Read` để bền SSD L2).
+* **Block Size:**
+  * Để mặc định `4 KB` cho ổ hệ điều hành (`C:`).
+  * Có thể chọn `16 KB` hoặc `32 KB` cho ổ chứa game/phim dung lượng lớn để tiết kiệm RAM quản lý (Memory Overhead).
+* **Enable Defer-Write (Tùy chọn):**
+  * Tích chọn nếu muốn tăng tốc ghi và giảm hao mòn SSD.
+  * Thời gian **Latency**: Khuyên đặt `10s` - `30s` (nếu không có UPS) hoặc `60s` - `300s` (nếu có UPS/Laptop).
+  * Chế độ (Mode): Chọn `Native` hoặc `Intelligent` để tối ưu hiệu năng.
+* **Prefetch Last Cache:** Tích chọn `Start at Windows Boot` để sau khi khởi động lại máy, dữ liệu game/app hay dùng sẽ tự động được nạp lại vào RAM.
+
+Bấm **Start** để hoàn tất.
+
+---
+
+## 3. Bảng cấu hình gợi ý theo nhu cầu
+
+| Nhu cầu sử dụng | L1 Cache (RAM) | L2 Cache (SSD) | Block Size | Defer-Write | Prefetch |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Gaming (PC nhiều RAM 32GB–128GB)** | 16 GB – 32 GB | Không cần (hoặc 256GB–1TB nếu chứa game trên HDD) | `16 KB` – `32 KB` | Tắt (hoặc `10s` nếu có UPS) | **Bật** |
+| **Tăng tốc HDD lưu trữ/làm việc** | 4 GB – 8 GB | 128 GB – 512 GB (`100% Read`) | `16 KB` | **Bật** (`10s` – `30s`) | **Bật** |
+| **Bảo vệ SSD cài Windows (`C:`)** | 2 GB – 4 GB | Không dùng | `4 KB` | **Bật** (`10s` – `60s`) | Tùy chọn |
+| **Máy tính không có UPS (Ưu tiên an toàn)** | 4 GB – 16 GB | Tùy chọn (`Read-Only`) | `4 KB` – `16 KB` | **Tắt** | **Bật** |
+
+---
+
+## 4. Lưu ý quan trọng để tránh lỗi & mất dữ liệu
+
+> **⚠️ Cảnh báo về Defer-Write:**
+> Khi bật `Defer-Write`, dữ liệu mới ghi sẽ nằm tạm trên RAM trước khi được xả xuống ổ cứng. Nếu máy bị **mất điện đột ngột** hoặc **màn hình xanh (BSOD)**, dữ liệu chưa kịp xả sẽ bị mất, thậm chí có thể gây lỗi phân vùng ổ cứng. **Chỉ nên đặt Latency cao khi dùng Laptop hoặc PC có bộ lưu điện (UPS).**
+
+* **Không dùng SSD chậm cache cho SSD nhanh:** Tuyệt đối không lấy SSD SATA làm L2 Cache cho SSD NVMe.
+* **Chừa đủ RAM cho hệ thống:** Luôn để trống ít nhất 12GB - 16GB RAM cho Windows và game/phần mềm chạy nền, tránh tình trạng tràn RAM gây giật lag.
+* **Theo dõi hiệu năng:** Mở giao diện chính của PrimoCache, xem mục **Cache Hit Rate**. Nếu tỷ lệ này thấp (< 20%) sau nhiều ngày sử dụng, nghĩa là dữ liệu bạn dùng quá phân tán hoặc dung lượng cache đang bị thiếu.
