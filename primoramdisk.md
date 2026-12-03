@@ -1,70 +1,81 @@
-# 🚀 Hướng Dẫn Sử Dụng PrimoCache Chi Tiết (Từ A-Z)
+# ⚡ Hướng Dẫn Sử Dụng PrimoRamdisk Chi Tiết (Từ A-Z)
 
-**PrimoCache** là phần mềm tạo bộ nhớ đệm (caching) cấp độ block cho Windows. Nó cho phép bạn sử dụng **RAM vật lý (L1 Cache)** và **ổ cứng SSD tốc độ cao (L2 Cache)** để tăng tốc độ đọc/ghi cho các ổ cứng chậm hơn (HDD hoặc SSD SATA), đồng thời giảm lượng dữ liệu ghi trực tiếp giúp tăng tuổi thọ SSD.
+**PrimoRamdisk** là phần mềm biến một phần bộ nhớ **RAM** thành ổ cứng ảo siêu tốc (RAM Disk). Vì tốc độ của RAM nhanh hơn SSD NVMe gấp nhiều lần và không có giới hạn số lần ghi (TBW), ổ RAM Disk cực kỳ lý tưởng để chứa file tạm (Temp), cache trình duyệt, render video ngắn, hoặc load game dung lượng nhẹ.
 
 ---
 
-## 1. Các khái niệm cốt lõi cần nắm
+## 1. Các tính năng & khái niệm quan trọng
 
-| Thuật ngữ | Ý nghĩa | Ghi chú thực tế |
+| Tính năng / Tùy chọn | Mô tả | Nên dùng khi nào? |
 | :--- | :--- | :--- |
-| **L1 Cache** | Bộ nhớ đệm dùng **RAM** | Tốc độ cực nhanh (hàng chục GB/s), mất dữ liệu khi tắt máy (trừ khi bật Prefetch). |
-| **L2 Cache** | Bộ nhớ đệm dùng **SSD** | Tốc độ nhanh, dung lượng lớn, **giữ nguyên dữ liệu cache sau khi tắt máy**. |
-| **Block Size** | Kích thước khối dữ liệu đệm | Nên chọn bằng hoặc nhỏ hơn Cluster Size của ổ đĩa (thường là `4 KB` hoặc `16 KB`). |
-| **Cache Strategy** | Chiến lược bộ đệm | Chọn `Read & Write` (cả đọc và ghi), `Read-Only` (chỉ đọc), hoặc `Write-Only`. |
-| **Defer-Write** | Trì hoãn ghi dữ liệu | Ghi vào RAM trước rồi xả xuống ổ cứng sau. Tăng tốc ghi cực mạnh nhưng **có rủi ro mất dữ liệu nếu mất điện đột ngột**. |
-| **Prefetch** | Nạp trước dữ liệu | Tự động nạp lại dữ liệu L1 Cache vào RAM ngay khi khởi động Windows. |
-| **Cache Hit Rate** | Tỷ lệ trúng đệm (%) | Tỷ lệ càng cao (lý tưởng > 50-80%) nghĩa là cache hoạt động càng hiệu quả. |
+| **SCSI Disk** | Giả lập ổ cứng vật lý chuẩn SCSI | Tương thích tốt nhất với mọi phần mềm, hỗ trợ phân vùng, tạo Pagefile. **(Khuyên dùng)** |
+| **Direct-IO Disk** | Ổ đĩa truy xuất trực tiếp tốc độ cao | Nhanh hơn SCSI một chút nhưng một số phần mềm (hoặc Windows) có thể không nhận diện như ổ cứng thật. |
+| **Dynamic Memory Management (DMM)** | Cấp phát RAM động | **Rất nên bật.** Chỉ chiếm RAM thật khi bạn chép file vào ổ ảo; xóa file sẽ tự động trả RAM lại cho Windows. |
+| **Image File** | Lưu nội dung RAM Disk ra ổ cứng thật | Dùng khi bạn muốn **giữ lại dữ liệu** trên RAM Disk sau khi tắt máy và tự động nạp lại khi bật máy. |
+| **Compact Mode** | Chế độ nén file ảnh (Image) | Giảm dung lượng file ảnh lưu trên ổ cứng thật, tiết kiệm không gian SSD/HDD. |
 
 ---
 
-## 2. Hướng dẫn thiết lập từng bước
+## 2. Hướng dẫn tạo RAM Disk từng bước
 
-### Bước 1: Tạo phân vùng L2 Cache (Bỏ qua nếu chỉ dùng RAM làm L1)
-1. Mở **PrimoCache**, bấm vào biểu tượng **Manage Level-2 Storage** (hình ổ cứng có dấu cộng nhỏ trên thanh công cụ).
-2. Chọn một phân vùng trống (hoặc ổ SSD phụ) chưa có dữ liệu.
-3. Bấm **Format** để chuyển phân vùng đó sang định dạng chuyên dụng của PrimoCache.
+### Bước 1: Khởi tạo ổ đĩa mới
+1. Mở **PrimoRamdisk**, bấm vào biểu tượng **Create a new disk** (dấu `+` màu xanh ở góc trên bên trái).
+2. Chọn **Create a new disk with default settings** hoặc **Customize settings** (chọn Customize để tùy chỉnh đầy đủ) -> Bấm **Next**.
 
-### Bước 2: Tạo Cache Task mới
-1. Bấm vào nút **Create a new cache task** (biểu tượng dấu `+` màu xanh ở góc trên bên trái).
-2. Tích chọn ổ đĩa hoặc phân vùng bạn muốn tăng tốc (ví dụ: ổ `D:` chứa game, hoặc ổ `C:` chứa Windows).
-3. Bấm **Next**.
+### Bước 2: Chọn dung lượng và loại ổ đĩa
+* **Disk Size:** Nhập dung lượng ổ RAM bạn muốn tạo (ví dụ: `4096 MB` = 4GB, hoặc `16384 MB` = 16GB).
+* **Disk Type:** Chọn **SCSI Disk** để đảm bảo độ tương thích cao nhất.
+* **Drive Letter:** Chọn ký tự ổ đĩa (ví dụ: `R:` cho dễ nhớ là RAM Disk).
+* Bấm **Next**.
 
-### Bước 3: Cấu hình thông số Cache
-Tại màn hình cấu hình chính, bạn thiết lập các mục sau:
+### Bước 3: Cấu hình bộ nhớ (Memory Settings)
+* Tích chọn **Dynamic Memory Management (DMM)** để tránh lãng phí RAM khi ổ ảo đang trống.
+* Tích thêm **Compact Mode** (tùy chọn) nếu dùng kèm Image File.
+* Bấm **Next**.
 
-* **Cache Strategy:** Chọn `Read-data & Write-data` (hoặc `Read-data Only` nếu ưu tiên an toàn tuyệt đối).
-* **OS Managed Memory (L1 Cache):** Kéo thanh trượt hoặc nhập dung lượng RAM muốn trích ra (ví dụ: có 32GB RAM thì trích 4GB - 8GB; có 64GB-128GB RAM thì trích 16GB - 32GB).
-* **Level-2 Cache:** Chọn phân vùng L2 đã tạo ở Bước 1 (nếu có). Bấm vào nút cài đặt cạnh L2 để chỉnh tỷ lệ đọc/ghi (khuyên để `100% Read` để bền SSD L2).
-* **Block Size:**
-  * Để mặc định `4 KB` cho ổ hệ điều hành (`C:`).
-  * Có thể chọn `16 KB` hoặc `32 KB` cho ổ chứa game/phim dung lượng lớn để tiết kiệm RAM quản lý (Memory Overhead).
-* **Enable Defer-Write (Tùy chọn):**
-  * Tích chọn nếu muốn tăng tốc ghi và giảm hao mòn SSD.
-  * Thời gian **Latency**: Khuyên đặt `10s` - `30s` (nếu không có UPS) hoặc `60s` - `300s` (nếu có UPS/Laptop).
-  * Chế độ (Mode): Chọn `Native` hoặc `Intelligent` để tối ưu hiệu năng.
-* **Prefetch Last Cache:** Tích chọn `Start at Windows Boot` để sau khi khởi động lại máy, dữ liệu game/app hay dùng sẽ tự động được nạp lại vào RAM.
+### Bước 4: Định dạng hệ thống tệp (File System Settings)
+* **File System:** Chọn **NTFS** (hỗ trợ file > 4GB, nén file, phân quyền tốt).
+* **Cluster Size:** Chọn `4 KB` (mặc định) hoặc `16 KB` / `64 KB` nếu chủ yếu chứa file dung lượng lớn.
+* **Volume Label:** Đặt tên ổ đĩa (ví dụ: `RAMDisk`).
+* **Create 'TEMP' folder:** Tích chọn ô này nếu bạn định chuyển thư mục tạm của Windows/trình duyệt sang đây.
+* Bấm **Next**.
 
-Bấm **Start** để hoàn tất.
-
----
-
-## 3. Bảng cấu hình gợi ý theo nhu cầu
-
-| Nhu cầu sử dụng | L1 Cache (RAM) | L2 Cache (SSD) | Block Size | Defer-Write | Prefetch |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Gaming (PC nhiều RAM 32GB–128GB)** | 16 GB – 32 GB | Không cần (hoặc 256GB–1TB nếu chứa game trên HDD) | `16 KB` – `32 KB` | Tắt (hoặc `10s` nếu có UPS) | **Bật** |
-| **Tăng tốc HDD lưu trữ/làm việc** | 4 GB – 8 GB | 128 GB – 512 GB (`100% Read`) | `16 KB` | **Bật** (`10s` – `30s`) | **Bật** |
-| **Bảo vệ SSD cài Windows (`C:`)** | 2 GB – 4 GB | Không dùng | `4 KB` | **Bật** (`10s` – `60s`) | Tùy chọn |
-| **Máy tính không có UPS (Ưu tiên an toàn)** | 4 GB – 16 GB | Tùy chọn (`Read-Only`) | `4 KB` – `16 KB` | **Tắt** | **Bật** |
+### Bước 5: Cấu hình lưu dữ liệu (Image File Settings)
+* **Nếu chỉ dùng chứa file tạm (Temp/Cache):** Bỏ tích `Enable Associated Image File`. Dữ liệu sẽ sạch bóng mỗi lần khởi động lại máy (rất sạch và nhanh).
+* **Nếu muốn giữ dữ liệu (chứa Game/App):**
+  1. Tích chọn **Enable Associated Image File**.
+  2. Chọn đường dẫn lưu file `.vdf` trên ổ SSD thật.
+  3. Chọn chế độ **Load and Save**:
+     * `Save at Shutdown`: Tự lưu dữ liệu xuống SSD khi tắt máy.
+     * `Timing Save`: Tự động lưu định kỳ (ví dụ mỗi 15–30 phút) để phòng mất điện.
+* Bấm **Next** -> **Finish** để hoàn tất. Ổ đĩa mới sẽ xuất hiện ngay trong **This PC**.
 
 ---
 
-## 4. Lưu ý quan trọng để tránh lỗi & mất dữ liệu
+## 3. Bảng ứng dụng thực tế & Cấu hình gợi ý
 
-> **⚠️ Cảnh báo về Defer-Write:**
-> Khi bật `Defer-Write`, dữ liệu mới ghi sẽ nằm tạm trên RAM trước khi được xả xuống ổ cứng. Nếu máy bị **mất điện đột ngột** hoặc **màn hình xanh (BSOD)**, dữ liệu chưa kịp xả sẽ bị mất, thậm chí có thể gây lỗi phân vùng ổ cứng. **Chỉ nên đặt Latency cao khi dùng Laptop hoặc PC có bộ lưu điện (UPS).**
+| Mục đích sử dụng | Dung lượng gợi ý | Loại ổ đĩa | DMM (RAM động) | Image File (Lưu dữ liệu) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Chứa Windows Temp & Cache trình duyệt** | 2 GB – 4 GB | `SCSI` | **Bật** | **Tắt** (Tự dọn rác mỗi lần tắt máy) |
+| **Scratch Disk cho Photoshop / Premiere** | 8 GB – 32 GB | `Direct-IO` hoặc `SCSI` | **Bật** | **Tắt** |
+| **Chơi game nhẹ / Game load nhiều file nhỏ** | 16 GB – 64 GB | `SCSI` | **Bật** | **Bật** (`Load Only` hoặc `Load & Save`) |
+| **Compile code / Chạy Docker / Máy ảo tạm** | 8 GB – 32 GB | `SCSI` | **Bật** | Tùy chọn |
 
-* **Không dùng SSD chậm cache cho SSD nhanh:** Tuyệt đối không lấy SSD SATA làm L2 Cache cho SSD NVMe.
-* **Chừa đủ RAM cho hệ thống:** Luôn để trống ít nhất 12GB - 16GB RAM cho Windows và game/phần mềm chạy nền, tránh tình trạng tràn RAM gây giật lag.
-* **Theo dõi hiệu năng:** Mở giao diện chính của PrimoCache, xem mục **Cache Hit Rate**. Nếu tỷ lệ này thấp (< 20%) sau nhiều ngày sử dụng, nghĩa là dữ liệu bạn dùng quá phân tán hoặc dung lượng cache đang bị thiếu.
+---
+
+## 4. Mẹo tận dụng RAM Disk hiệu quả
+
+### Chuyển thư mục Temp của Windows sang RAM Disk
+1. Nhấn `Win + S`, gõ **Edit the system environment variables** -> chọn **Environment Variables**.
+2. Ở mục **User variables**, sửa cả 2 biến `TEMP` và `TMP` thành `R:\TEMP` (thay `R:` bằng ký tự ổ RAM Disk của bạn).
+3. Khởi động lại máy để áp dụng. Việc này giúp giảm đáng kể lượng dữ liệu ghi rác lên SSD chính.
+
+---
+
+## 5. Lưu ý quan trọng
+
+> **⚠️ Dữ liệu trên RAM sẽ mất khi mất điện:**
+> RAM là bộ nhớ khả biến. Nếu bạn không bật tính năng **Image File** (hoặc bị mất điện đột ngột trước khi kịp Save), toàn bộ dữ liệu trên RAM Disk sẽ biến mất hoàn toàn. **Không lưu tài liệu quan trọng chưa sao lưu trên RAM Disk.**
+
+* **Thời gian tắt/mở máy:** Nếu bạn tạo RAM Disk lớn (ví dụ 32GB) và bật `Load and Save` bằng Image File, thời gian khởi động và tắt Windows sẽ chậm đi tương ứng với tốc độ đọc/ghi của ổ SSD chứa file ảnh.
+* **Cân đối dung lượng:** Nếu bật **DMM**, bạn có thể đặt dung lượng ổ RAM lớn hơn một chút, nhưng vẫn cần chú ý không chép đầy ổ vượt quá lượng RAM trống thực tế của máy để tránh hệ thống bị treo hoặc tràn sang Pagefile.
