@@ -137,6 +137,7 @@ Gõ browser.cache.disk.parent_directory vào ô tìm kiếm.
 Chọn kiểu String, bấm dấu + và nhập giá trị R:\BrowserCache → khởi động lại
 ```
 <img width="1340" height="1259" alt="parsecd_2KuCy9ir34" src="https://github.com/user-attachments/assets/93dc42ce-4af8-4714-9dd9-b73c0032b8ff" />
+<img width="693" height="977" alt="parsecd_11TTTuJ8Rr" src="https://github.com/user-attachments/assets/414de045-86ea-46e2-839b-1fdfffdfb80d" />
 
 
 ---
