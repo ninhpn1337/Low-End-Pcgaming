@@ -12,6 +12,12 @@ sched.mem.pshare.enable = "FALSE"
 prefvmx.minVmMemPct = "100"
 ```
 
+| Tham số | Giá trị | Tác dụng |
+| :--- | :---: | :--- |
+| `mainMem.useNamedFile` | `"FALSE"` | Ngăn VMware tạo file `.vmem` (file ánh xạ RAM) trong thư mục máy ảo, giảm ghi/đọc liên tục lên SSD/HDD. |
+| `MemTrimRate` | `"0"` | Tắt cơ chế tự động thu hồi RAM từ máy ảo trả về host, tránh tình trạng máy ảo bị khựng khi cần dùng lại RAM. |
+| `sched.mem.pshare.enable` | `"FALSE"` | Tắt tính năng Transparent Page Sharing (quét và gộp các trang RAM trùng lặp giữa các máy ảo), giúp giảm tải CPU. |
+| `prefvmx.minVmMemPct` | `"100"` | Ép VMware cấp phát và giữ 100% dung lượng RAM của máy ảo trên RAM vật lý của máy host, không đẩy sang pagefile. |
 
 # Keep VMs running after Workstation closes - đóng UI là vẫn chạy ngầm
 Nếu bạn vẫn muốn dùng giao diện Workstation để quản lý và bấm nút Power on, sau đó tắt UI đi cho nhẹ máy:
